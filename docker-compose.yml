@@ -1,0 +1,21 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    container_name: crop-disease-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - YOLO_MODEL_PATH=/app/models/crop_disease_yolov8.pt
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: crop-disease-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
