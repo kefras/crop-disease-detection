@@ -13,6 +13,15 @@ import './App.css'
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend)
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000'
+const ALLOWED_FILE_TYPES = new Set(['image/png', 'image/jpeg'])
+
+function isSafePreviewUrl(url) {
+  try {
+    return new URL(url).protocol === 'blob:'
+  } catch {
+    return false
+  }
+}
 
 function App() {
   const [files, setFiles] = useState([])
@@ -21,10 +30,12 @@ function App() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
-  const previews = useMemo(
-    () => files.map((file) => ({ file, url: URL.createObjectURL(file) })),
-    [files],
-  )
+  const previews = useMemo(() => {
+    return files
+      .map((file) => ({ file, url: URL.createObjectURL(file) }))
+      .map(({ file, url }) => ({ file, url: isSafePreviewUrl(url) ? url : '' }))
+      .filter(({ url }) => url)
+  }, [files])
 
   useEffect(() => {
     void loadHistory()
@@ -48,15 +59,26 @@ function App() {
       }
   }
 
+  function normalizeFiles(fileList) {
+    const selected = Array.from(fileList ?? [])
+    const valid = selected.filter((file) => ALLOWED_FILE_TYPES.has(file.type))
+
+    if (valid.length !== selected.length) {
+      setError('Only JPG and PNG images are supported.')
+    } else {
+      setError('')
+    }
+
+    setFiles(valid)
+  }
+
   function onFileChange(event) {
-    setFiles(Array.from(event.target.files ?? []))
-    setError('')
+    normalizeFiles(event.target.files)
   }
 
   function onDrop(event) {
     event.preventDefault()
-    setFiles(Array.from(event.dataTransfer.files ?? []))
-    setError('')
+    normalizeFiles(event.dataTransfer.files)
   }
 
   function onDragOver(event) {
@@ -133,10 +155,11 @@ function App() {
 
         {!!previews.length && (
           <div className="preview-grid">
-            {previews.map(({ file, url }) => (
-              <article key={file.name}>
-                <img src={url} alt={file.name} />
+            {previews.map(({ file }) => (
+              <article key={`${file.name}-${file.lastModified}`}>
                 <small>{file.name}</small>
+                <small>{(file.size / 1024).toFixed(1)} KB</small>
+                <small>{file.type}</small>
               </article>
             ))}
           </div>

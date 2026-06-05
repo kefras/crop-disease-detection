@@ -23,7 +23,7 @@ Production-ready starter system for image-based crop disease detection.
 ### 1) Backend
 
 ```bash
-cd /tmp/workspace/kefras/crop-disease-detection/backend
+cd backend
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
@@ -33,7 +33,7 @@ uvicorn app.main:app --reload --port 8000
 ### 2) Frontend
 
 ```bash
-cd /tmp/workspace/kefras/crop-disease-detection/frontend
+cd frontend
 npm install
 npm run dev
 ```
@@ -43,7 +43,7 @@ Open `http://localhost:5173`.
 ## Quick Start (Docker Compose)
 
 ```bash
-cd /tmp/workspace/kefras/crop-disease-detection
+cd /path/to/crop-disease-detection
 docker compose up --build
 ```
 
@@ -84,7 +84,7 @@ pip install ultralytics
 
 Place your trained model at:
 
-- `/tmp/workspace/kefras/crop-disease-detection/models/crop_disease_yolov8.pt`
+- `./models/crop_disease_yolov8.pt`
 
 Or set `YOLO_MODEL_PATH` environment variable.
 
@@ -93,7 +93,7 @@ If model file is unavailable, the API runs in deterministic fallback mode for qu
 ## Testing
 
 ```bash
-cd /tmp/workspace/kefras/crop-disease-detection/backend
+cd backend
 pytest
 ```
 
